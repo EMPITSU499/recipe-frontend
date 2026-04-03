@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>レシピおすすめアプリ</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 400px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .recipe-card {
+            background: #f0f4f8;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .recipe-title {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🍳 レシピおすすめ</h1>
+
+    <input type="number" id="time" placeholder="最大調理時間（分）">
+
+    <input type="text" id="ingredients" placeholder="材料（例：卵, 鶏肉）">
+
+    <button onclick="getRecipes()">おすすめを見る</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+async function getRecipes() {
+    const time = document.getElementById("time").value;
+    const ingredients = document.getElementById("ingredients").value;
+
+    if (!time || !ingredients) {
+        alert("時間と材料を入力してください");
+        return;
+    }
+
+    const ingredientList = ingredients.split(",");
+
+    const params = new URLSearchParams();
+    params.append("max_time", time);
+
+    ingredientList.forEach(i => {
+        params.append("available_ingredients", i.trim());
+    });
+
+    // ★ここをRenderのURLに変更する
+    const API_URL = "https://recipe-app-dug1.onrender.com/recommend";
+
+    const response = await fetch(`${API_URL}?${params}`);
+    const data = await response.json();
+
+    const result = document.getElementById("result");
+    result.innerHTML = "";
+
+    data.forEach(recipe => {
+        const div = document.createElement("div");
+        div.className = "recipe-card";
+
+        div.innerHTML = `
+            <div class="recipe-title">
+                ${recipe.name}（スコア: ${recipe.score.toFixed(2)}）
+            </div>
+
+            <p><strong>材料:</strong> ${recipe.ingredients.join(", ")}</p>
+
+            <p><strong>手順:</strong></p>
+            <ul>
+                ${recipe.steps.map(step => `<li>${step}</li>`).join("")}
+            </ul>
+        `;
+
+        result.appendChild(div);
+    });
+}
+</script>
+
+</body>
+</html>
