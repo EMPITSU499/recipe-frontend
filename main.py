@@ -71,12 +71,12 @@ def recommend(
                 simplicity_score * 0.2
             )
 
-            # ←ここが今回追加した部分
-            result.append({
-                "name": recipe["name"],
-                "score": total_score,
-                "steps": recipe["steps"]
-            })
+           result.append({
+    "name": recipe["name"],
+    "score": total_score,
+    "ingredients": recipe["ingredients"],  # ←追加
+    "steps": recipe["steps"]               # ←追加
+})
 
     # ループが終わったあと
     result = sorted(result, key=lambda x: x["score"], reverse=True)
