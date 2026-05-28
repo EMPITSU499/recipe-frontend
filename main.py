@@ -39,6 +39,7 @@ recipes = [
         ]
     }
 ]
+
 @app.get("/")
 def root():
     return {"message": "Recipe API is running!"}
@@ -71,12 +72,13 @@ def recommend(
                 simplicity_score * 0.2
             )
 
-           result.append({
-    "name": recipe["name"],
-    "score": total_score,
-    "ingredients": recipe["ingredients"],  # ←追加
-    "steps": recipe["steps"]               # ←追加
-})
+            # ✨ ここの縦のライン（スペース12個）を上の行と完全に揃えます
+            result.append({
+                "name": recipe["name"],
+                "score": total_score,
+                "ingredients": recipe["ingredients"],
+                "steps": recipe["steps"]
+            })
 
     # ループが終わったあと
     result = sorted(result, key=lambda x: x["score"], reverse=True)
